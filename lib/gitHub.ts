@@ -1,3 +1,4 @@
+import { assertChildLockInactive } from "@/lib/childLock";
 import { encodeBase64 } from "@/lib/encodings";
 import { isNullOrWhitespace } from "@/lib/string";
 
@@ -156,6 +157,10 @@ export async function deleteGitHubFiles(
   folderPath: string,
   fileNames: string[],
 ): Promise<void> {
+  if (fileNames.length > 0) {
+    assertChildLockInactive();
+  }
+
   if (
     !pat ||
     !repository ||
@@ -193,6 +198,7 @@ export async function deleteGitHubFiles(
 
     const file = (await fileResponse.json()) as GitHubContent;
 
+    assertChildLockInactive();
     const deleteResponse = await fetch(url, {
       method: "DELETE",
       headers: {
@@ -220,6 +226,10 @@ export async function uploadGitHubFiles(
   files: GitHubCreateFileRequest[],
   options?: GitHubUploadOptions,
 ): Promise<number> {
+  if (files.length > 0) {
+    assertChildLockInactive();
+  }
+
   if (
     !pat ||
     !repository ||
@@ -262,6 +272,7 @@ export async function uploadGitHubFiles(
       }
     }
 
+    assertChildLockInactive();
     const content = await encodeBase64(file.content);
     const body: {
       message: string;

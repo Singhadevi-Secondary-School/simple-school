@@ -6,6 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import type { TInput } from "@/configuration/contents";
+import { SCHOOL_ORGANIZATION_ID } from "@/configuration/organizations";
 import { Identifier, useConfig } from "@/hooks/useConfig";
 
 export default function AssociatedOrganizationsField({
@@ -16,6 +17,11 @@ export default function AssociatedOrganizationsField({
   index: number;
 }) {
   const { config, isLoadingConfig } = useConfig(Identifier.Organizations);
+  const organizations = [...(config?.organizations || [])].sort(
+    (left, right) =>
+      Number(right.id === SCHOOL_ORGANIZATION_ID) -
+      Number(left.id === SCHOOL_ORGANIZATION_ID),
+  );
 
   return (
     <Controller
@@ -24,9 +30,9 @@ export default function AssociatedOrganizationsField({
       render={({ field, fieldState: { error } }) => (
         <div className="grid gap-2">
           <div>
-            <Label>Related organisations (optional)</Label>
+            <Label>Related organisations</Label>
             <p className="text-xs text-muted-foreground">
-              Choose the organisations associated with this item.
+              Select at least one organisation associated with this item.
             </p>
           </div>
           {isLoadingConfig ? (
@@ -36,7 +42,7 @@ export default function AssociatedOrganizationsField({
             </div>
           ) : (
             <div className="grid max-h-48 gap-2 overflow-y-auto rounded-lg border p-3 sm:grid-cols-2">
-              {config?.organizations.map((organization) => (
+              {organizations.map((organization) => (
                 <div
                   key={organization.id}
                   className="flex cursor-pointer items-center gap-3 rounded-md border p-3 transition-colors hover:bg-muted/50"
@@ -62,7 +68,7 @@ export default function AssociatedOrganizationsField({
                   </label>
                 </div>
               ))}
-              {config?.organizations.length === 0 && (
+              {organizations.length === 0 && (
                 <p className="text-sm text-muted-foreground">
                   No organisations available.
                 </p>

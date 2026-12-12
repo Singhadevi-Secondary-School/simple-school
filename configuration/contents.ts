@@ -77,11 +77,12 @@ export const schema = z
                     "The ID of an organisation associated with this content item.",
                 }),
               )
+              .min(1, "Select at least one related organisation.")
               .default([])
               .meta({
                 title: "Associated Organisations",
                 description:
-                  "Select existing organisations that are associated with this content item.",
+                  "Select at least one existing organisation associated with this content item.",
               }),
             attachments: z.array(downloadEntrySchema).default([]).meta({
               title: "Attachments",

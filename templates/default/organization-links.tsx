@@ -17,7 +17,7 @@ export default function AssociatedOrganizations({ ids }: { ids: string[] }) {
       className={styles.associatedOrganizations}
       aria-label="Related groups"
     >
-      <span>Related groups:</span>
+      <span>Related:</span>
       {organizations.map((organization, index) => {
         const route =
           organization.type === "Class"

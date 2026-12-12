@@ -1,16 +1,37 @@
 "use client";
 
-import { FolderOpen, LockIcon, UnlockIcon } from "lucide-react";
+import {
+  FolderOpen,
+  LockIcon,
+  Shield,
+  ShieldCheck,
+  UnlockIcon,
+} from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import AssetManagerDialog from "@/components/ui/AssetManagerDialog";
 import { Button } from "@/components/ui/button";
 import GitHubLoginDialog from "@/components/ui/GitHubLoginDialog";
+import { useChildLock } from "@/hooks/useChildLock";
 import { useGitHubPatAuth } from "@/hooks/useGitHubPatAuth";
 
 function Layout({ children }: LayoutProps<"/">) {
   const [showLoginDialog, setShowLoginDialog] = useState(false);
   const [showAssetManager, setShowAssetManager] = useState(false);
   const { gitHubSession } = useGitHubPatAuth();
+  const { isActive: isChildLockActive, toggle: toggleChildLock } =
+    useChildLock();
+
+  function handleChildLockToggle() {
+    try {
+      toggleChildLock();
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not update child lock.",
+      );
+    }
+  }
+
   return (
     <>
       <div
@@ -50,6 +71,23 @@ function Layout({ children }: LayoutProps<"/">) {
             <FolderOpen aria-hidden="true" />
           </Button>
         )}
+        <Button
+          type="button"
+          variant={isChildLockActive ? "destructive" : "outline"}
+          size="sm"
+          aria-pressed={isChildLockActive}
+          className="shrink-0 cursor-pointer hover:-translate-y-px"
+          onClick={handleChildLockToggle}
+          aria-label={
+            isChildLockActive ? "Turn child lock off" : "Turn child lock on"
+          }
+        >
+          {isChildLockActive ? (
+            <ShieldCheck aria-hidden="true" />
+          ) : (
+            <Shield aria-hidden="true" />
+          )}
+        </Button>
         <Button
           type="button"
           variant={"outline"}

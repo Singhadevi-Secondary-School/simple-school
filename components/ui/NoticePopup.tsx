@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { NoticePopupItem } from "@/app/(app)/layout.types";
 import {
@@ -13,7 +14,7 @@ import {
 import SmartLink from "@/components/ui/SmartLink";
 import { getRecentNoticePopups } from "@/lib/noticePopup";
 
-const dismissedNoticesStorageKey = "simple-school:dismissed-notice-ids";
+const readNoticesStorageKey = "simple-school:read-notice-ids";
 
 export default function NoticePopup({
   notices,
@@ -22,14 +23,19 @@ export default function NoticePopup({
   notices: NoticePopupItem[];
   daysToShow: number;
 }) {
-  const [dismissedNoticeIds, setDismissedNoticeIds] =
+  const pathname = usePathname();
+  const isNoticeDetailPage = /^\/notices\/[^/]+\/?$/.test(pathname ?? "");
+  const [readNoticeIds, setReadNoticeIds] =
     useState<Set<string> | null>(null);
+  const [dismissedNoticeIds, setDismissedNoticeIds] = useState<Set<string>>(
+    () => new Set(),
+  );
 
   useEffect(() => {
     let ids: string[] = [];
 
     try {
-      const storedIds = window.localStorage.getItem(dismissedNoticesStorageKey);
+      const storedIds = window.localStorage.getItem(readNoticesStorageKey);
       if (storedIds) {
         const parsedIds: unknown = JSON.parse(storedIds);
         if (Array.isArray(parsedIds)) {
@@ -38,27 +44,35 @@ export default function NoticePopup({
       }
     } catch {}
 
-    setDismissedNoticeIds(new Set(ids));
+    setReadNoticeIds(new Set(ids));
   }, []);
 
-  const notice = dismissedNoticeIds
+  const notice = !isNoticeDetailPage && readNoticeIds
     ? getRecentNoticePopups(notices, daysToShow, new Date()).find(
-        ({ id }) => !dismissedNoticeIds.has(id),
+        ({ id }) =>
+          !readNoticeIds.has(id) && !dismissedNoticeIds.has(id),
       )
     : undefined;
 
   function dismissNotice() {
-    if (!notice || !dismissedNoticeIds) {
+    if (!notice) {
       return;
     }
 
-    const updatedIds = new Set(dismissedNoticeIds);
-    updatedIds.add(notice.id);
-    setDismissedNoticeIds(updatedIds);
+    setDismissedNoticeIds((currentIds) => new Set(currentIds).add(notice.id));
+  }
+
+  function markNoticeAsRead() {
+    if (!notice || !readNoticeIds) {
+      return;
+    }
+
+    const updatedIds = new Set(readNoticeIds).add(notice.id);
+    setReadNoticeIds(updatedIds);
 
     try {
       window.localStorage.setItem(
-        dismissedNoticesStorageKey,
+        readNoticesStorageKey,
         JSON.stringify([...updatedIds]),
       );
     } catch {}
@@ -82,7 +96,9 @@ export default function NoticePopup({
           <DialogFooter>
             <SmartLink
               href={notice.href}
-              onClick={dismissNotice}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={markNoticeAsRead}
               className="text-primary underline underline-offset-4 hover:text-primary/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               Read full notice

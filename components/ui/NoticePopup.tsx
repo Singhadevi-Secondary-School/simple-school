@@ -32,8 +32,7 @@ export default function NoticePopup({
 }) {
   const pathname = usePathname();
   const isNoticeDetailPage = /^\/notices\/[^/]+\/?$/.test(pathname ?? "");
-  const [readNoticeIds, setReadNoticeIds] =
-    useState<Set<string> | null>(null);
+  const [readNoticeIds, setReadNoticeIds] = useState<Set<string> | null>(null);
   const [dismissedNoticeIds, setDismissedNoticeIds] = useState<Set<string>>(
     () => new Set(),
   );
@@ -54,12 +53,12 @@ export default function NoticePopup({
     setReadNoticeIds(new Set(ids));
   }, []);
 
-  const notice = !isNoticeDetailPage && readNoticeIds
-    ? getRecentNoticePopups(notices, daysToShow, new Date()).find(
-        ({ id }) =>
-          !readNoticeIds.has(id) && !dismissedNoticeIds.has(id),
-      )
-    : undefined;
+  const notice =
+    !isNoticeDetailPage && readNoticeIds
+      ? getRecentNoticePopups(notices, daysToShow, new Date()).find(
+          ({ id }) => !readNoticeIds.has(id) && !dismissedNoticeIds.has(id),
+        )
+      : undefined;
 
   function dismissNotice() {
     if (!notice) {

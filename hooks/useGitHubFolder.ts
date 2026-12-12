@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { confirm } from "@/components/ui/Confirm";
 import { useGitHubPatAuth } from "@/hooks/useGitHubPatAuth";
+import { ChildLockActiveError } from "@/lib/childLock";
 import {
   deleteGitHubFiles,
   type GitHubContent,
@@ -72,6 +73,10 @@ export function useGitHubFolder(folderPath?: string) {
       toast.success("File(s) deleted successfully!");
     },
     onError: async (error) => {
+      if (error instanceof ChildLockActiveError) {
+        toast.error(error.message);
+        return;
+      }
       const errorMessage =
         error instanceof Error
           ? error.message
@@ -145,6 +150,10 @@ export function useGitHubFolder(folderPath?: string) {
       toast.success("File(s) uploaded successfully!");
     },
     onError: async (error) => {
+      if (error instanceof ChildLockActiveError) {
+        toast.error(error.message);
+        return;
+      }
       const errorMessage =
         error instanceof Error
           ? error.message

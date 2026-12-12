@@ -10,6 +10,7 @@ import {
   useWatch,
 } from "react-hook-form";
 import { ArrayInput } from "@/components/ui/ArrayInput";
+import AssociatedOrganizationsField from "@/components/ui/AssociatedOrganizationsField";
 import { Button } from "@/components/ui/button";
 import ConfigurationFormWrapper from "@/components/ui/ConfigurationFormWrapper";
 import { confirm } from "@/components/ui/Confirm";
@@ -159,6 +160,8 @@ function NoticeMetadataFields({
           </div>
         )}
       />
+
+      <AssociatedOrganizationsField control={control} index={index} />
 
       <div className={"grid gap-3"}>
         <div className={"flex items-center justify-between gap-3"}>

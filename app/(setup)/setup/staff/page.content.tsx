@@ -33,6 +33,7 @@ import {
   type TInput as OrgTInput,
   schema as orgSchema,
 } from "@/configuration/organization";
+import { SCHOOL_ORGANIZATION_ID } from "@/configuration/organizations";
 import { Identifier, useConfig } from "@/hooks/useConfig";
 import styles from "./page.module.css";
 
@@ -50,7 +51,9 @@ function PageContent() {
     isLoadingConfig,
     isSavingConfig,
     saveConfig,
-  } = useConfig(Identifier.Organization, { id: "school" });
+  } = useConfig(Identifier.Organization, {
+    id: SCHOOL_ORGANIZATION_ID,
+  });
 
   const [details, setDetails] = useState<{
     summary: OrgTInput["summary"];

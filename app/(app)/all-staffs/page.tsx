@@ -4,12 +4,13 @@ import { notFound } from "next/navigation";
 import type React from "react";
 import { Suspense } from "react";
 import StructuredData from "@/components/StructuredData";
-import { CoreConfig, OrganizationsConfig, PeopleConfig } from "@/configuration";
+import { CoreConfig, PeopleConfig } from "@/configuration";
 import { readConfigurationFromFile } from "@/configuration/configurationFiles";
 import {
   type TOutput as OrganizationOutput,
   buildSchema as organizationSchema,
 } from "@/configuration/organization";
+import { SCHOOL_ORGANIZATION_ID } from "@/configuration/organizations";
 import { buildSchema as personSchema } from "@/configuration/person";
 import { createPageMetadata, getCanonicalUrl } from "@/lib/pageMetadata";
 import { getTemplateType, Templates } from "@/lib/templates";
@@ -35,17 +36,12 @@ const PageContent =
 const emptyOrganization: OrganizationOutput = { summary: "", people: [] };
 
 function findSchoolStaff() {
-  const schoolOrg = OrganizationsConfig.organizations.find(
-    (org) => org.type === "School",
-  );
-  if (!schoolOrg) {
-    return [];
-  }
-
   let details: OrganizationOutput;
   try {
     details = organizationSchema.parse(
-      readConfigurationFromFile(join("organizations", `${schoolOrg.id}.json`)),
+      readConfigurationFromFile(
+        join("organizations", `${SCHOOL_ORGANIZATION_ID}.json`),
+      ),
     ) as OrganizationOutput;
   } catch {
     details = emptyOrganization;

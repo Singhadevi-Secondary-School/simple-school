@@ -1,5 +1,7 @@
 import * as z from "zod";
 
+export const SCHOOL_ORGANIZATION_ID = "school";
+
 export const schema = z
   .object({
     organizations: z

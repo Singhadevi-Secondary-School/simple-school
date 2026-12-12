@@ -1,6 +1,7 @@
 "use client";
 
 import { Controller } from "react-hook-form";
+import { toast } from "sonner";
 import { ArrayInput } from "@/components/ui/ArrayInput";
 import { Button } from "@/components/ui/button";
 import ConfigurationFormWrapper from "@/components/ui/ConfigurationFormWrapper";
@@ -25,7 +26,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { defaultValues, schema, type TOutput } from "@/configuration/core";
-import { Identifier } from "@/hooks/useConfig";
+import { SCHOOL_ORGANIZATION_ID } from "@/configuration/organizations";
+import { Identifier, useConfig } from "@/hooks/useConfig";
 import { useConfigurationForm } from "@/hooks/useConfigurationForm";
 import { cn } from "@/lib/utils";
 import styles from "./page.module.css";
@@ -48,11 +50,41 @@ export default function PageContent({
     hasChanges,
   } = useConfigurationForm(Identifier.Core, schema, defaultValues);
 
+  const {
+    config: organizationsConfig,
+    isLoadingConfig: isLoadingOrganizations,
+    isSavingConfig: isSavingOrganizations,
+    saveConfig: saveOrganizationsConfig,
+  } = useConfig(Identifier.Organizations);
+
+  const isSaving = isSavingConfig || isSavingOrganizations;
+
   async function save(values: TOutput) {
+    if (!organizationsConfig) {
+      toast.error("Could not load organizations. Please reload and try again.");
+      return;
+    }
+
     await saveConfig(values);
+    await saveOrganizationsConfig({
+      organizations: [
+        ...organizationsConfig.organizations.filter(
+          (organization) =>
+            organization.id !== SCHOOL_ORGANIZATION_ID &&
+            organization.type !== "School",
+        ),
+        {
+          id: SCHOOL_ORGANIZATION_ID,
+          slugs: [{ isActive: true, slug: SCHOOL_ORGANIZATION_ID }],
+          name: values.schoolName,
+          type: "School",
+          ...(values.logo ? { logo: values.logo } : {}),
+        },
+      ],
+    });
   }
 
-  if (isLoadingConfig) {
+  if (isLoadingConfig || isLoadingOrganizations) {
     return (
       <FullScreenMessage>
         <Spinner className={"size-10"} />
@@ -263,10 +295,7 @@ export default function PageContent({
         <div className={"flex justify-end"}>
           <TooltipProvider>
             <Tooltip>
-              <TooltipTrigger
-                type="button"
-                disabled={isSavingConfig || !hasChanges}
-              >
+              <TooltipTrigger type="button" disabled={isSaving || !hasChanges}>
                 <Button
                   type={"submit"}
                   size={"sm"}
@@ -274,12 +303,12 @@ export default function PageContent({
                   className={
                     "cursor-pointer mt-2 bg-primary text-secondary hover:-translate-y-px"
                   }
-                  disabled={isSavingConfig || !hasChanges}
+                  disabled={isSaving || !hasChanges}
                 >
-                  {isSavingConfig ? <Spinner /> : "Save"}
+                  {isSaving ? <Spinner /> : "Save"}
                 </Button>
               </TooltipTrigger>
-              {!hasChanges && !isSavingConfig && (
+              {!hasChanges && !isSaving && (
                 <TooltipContent>No changes to save</TooltipContent>
               )}
             </Tooltip>

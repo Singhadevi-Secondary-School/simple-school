@@ -118,7 +118,13 @@ function Header({
           className={styles.brand}
           aria-label="Go to home page"
         >
-          <span className={styles.brandIcon} aria-hidden="true">
+          <span
+            className={
+              styles.brandIcon +
+              (coreConfig.logo ? ` ${styles.brandIconWithImage}` : "")
+            }
+            aria-hidden="true"
+          >
             {coreConfig.logo ? (
               <img
                 src={coreConfig.logo}
@@ -186,15 +192,19 @@ function Header({
               isCurrent={isCurrentPath(currentPath, "/classes/")}
               open={openDropdown === "classes"}
               onToggle={() => toggleDropdown("classes")}
+              pinned={
+                <>
+                  <NavigationLink
+                    href="/classes/"
+                    currentPath={currentPath}
+                    className={styles.dropdownPinnedLink}
+                  >
+                    View all classes
+                  </NavigationLink>
+                  {classes.length > 0 && <DropdownDivider />}
+                </>
+              }
             >
-              <NavigationLink
-                href="/classes/"
-                currentPath={currentPath}
-                className={styles.dropdownPinnedLink}
-              >
-                View all classes
-              </NavigationLink>
-              {classes.length > 0 && <DropdownDivider />}
               {classes.map((organization) => (
                 <NavigationLink
                   key={organization.id}
@@ -217,40 +227,43 @@ function Header({
               }
               open={openDropdown === "faculties"}
               onToggle={() => toggleDropdown("faculties")}
-            >
-              {enabledNavs.includes("all-staffs") && (
-                <NavigationLink
-                  href="/all-staffs/"
-                  currentPath={currentPath}
-                  className={styles.dropdownPinnedLink}
-                >
-                  Staff
-                </NavigationLink>
-              )}
-              {enabledNavs.includes("faculties") && (
-                <NavigationLink
-                  href="/faculties/"
-                  currentPath={currentPath}
-                  className={styles.dropdownPinnedLink}
-                >
-                  All Faculties
-                </NavigationLink>
-              )}
-              {enabledNavs.includes("faculties") && faculties.length > 0 && (
+              pinned={
                 <>
-                  <DropdownDivider />
-                  {faculties.map((organization) => (
+                  {enabledNavs.includes("all-staffs") && (
                     <NavigationLink
-                      key={organization.id}
-                      href={`/faculties/${getActiveSlug(organization.slugs)}/`}
+                      href="/all-staffs/"
                       currentPath={currentPath}
-                      className={styles.dropdownLink}
+                      className={styles.dropdownPinnedLink}
                     >
-                      {organization.name}
+                      Staff
                     </NavigationLink>
-                  ))}
+                  )}
+                  {enabledNavs.includes("faculties") && (
+                    <NavigationLink
+                      href="/faculties/"
+                      currentPath={currentPath}
+                      className={styles.dropdownPinnedLink}
+                    >
+                      All Faculties
+                    </NavigationLink>
+                  )}
+                  {enabledNavs.includes("faculties") &&
+                    faculties.length > 0 && <DropdownDivider />}
                 </>
-              )}
+              }
+            >
+              {enabledNavs.includes("faculties") &&
+                faculties.length > 0 &&
+                faculties.map((organization) => (
+                  <NavigationLink
+                    key={organization.id}
+                    href={`/faculties/${getActiveSlug(organization.slugs)}/`}
+                    currentPath={currentPath}
+                    className={styles.dropdownLink}
+                  >
+                    {organization.name}
+                  </NavigationLink>
+                ))}
             </Dropdown>
           )}
           {(enabledNavs.includes("organisations") ||
@@ -267,15 +280,19 @@ function Header({
                 <Submenu
                   trigger="Organisations"
                   isCurrent={isCurrentPath(currentPath, "/organisations/")}
+                  pinned={
+                    <>
+                      <NavigationLink
+                        href="/organisations/"
+                        currentPath={currentPath}
+                        className={styles.dropdownPinnedLink}
+                      >
+                        All Organisations
+                      </NavigationLink>
+                      {organisations.length > 0 && <DropdownDivider />}
+                    </>
+                  }
                 >
-                  <NavigationLink
-                    href="/organisations/"
-                    currentPath={currentPath}
-                    className={styles.dropdownPinnedLink}
-                  >
-                    All Organisations
-                  </NavigationLink>
-                  {organisations.length > 0 && <DropdownDivider />}
                   {organisations.map((organization) => (
                     <NavigationLink
                       key={organization.id}
@@ -457,12 +474,14 @@ function Header({
 function Dropdown({
   trigger,
   children,
+  pinned,
   isCurrent,
   open,
   onToggle,
 }: {
   trigger: string;
   children: React.ReactNode;
+  pinned?: React.ReactNode;
   isCurrent: boolean;
   open: boolean;
   onToggle: () => void;
@@ -484,7 +503,23 @@ function Dropdown({
         <span>{trigger}</span>
         <ChevronDown size={18} aria-hidden="true" />
       </button>
-      {open && <div className={styles.dropdownMenu}>{children}</div>}
+      {open && (
+        <div
+          className={
+            styles.dropdownMenu +
+            (pinned ? ` ${styles.dropdownMenuScrollable}` : "")
+          }
+        >
+          {pinned ? (
+            <>
+              <div className={styles.dropdownPinned}>{pinned}</div>
+              <div className={styles.dropdownOptions}>{children}</div>
+            </>
+          ) : (
+            children
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -492,10 +527,12 @@ function Dropdown({
 function Submenu({
   trigger,
   children,
+  pinned,
   isCurrent,
 }: {
   trigger: string;
   children: React.ReactNode;
+  pinned?: React.ReactNode;
   isCurrent: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -515,7 +552,23 @@ function Submenu({
         <span>{trigger}</span>
         <ChevronRight size={16} aria-hidden="true" />
       </button>
-      {open && <div className={styles.submenuMenu}>{children}</div>}
+      {open && (
+        <div
+          className={
+            styles.submenuMenu +
+            (pinned ? ` ${styles.submenuMenuScrollable}` : "")
+          }
+        >
+          {pinned ? (
+            <>
+              <div className={styles.dropdownPinned}>{pinned}</div>
+              <div className={styles.dropdownOptions}>{children}</div>
+            </>
+          ) : (
+            children
+          )}
+        </div>
+      )}
     </div>
   );
 }

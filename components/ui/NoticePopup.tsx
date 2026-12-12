@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarDays } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { NoticePopupItem } from "@/app/(app)/layout.types";
@@ -15,6 +16,12 @@ import SmartLink from "@/components/ui/SmartLink";
 import { getRecentNoticePopups } from "@/lib/noticePopup";
 
 const readNoticesStorageKey = "simple-school:read-notice-ids";
+const publishedDateFormatter = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
 
 export default function NoticePopup({
   notices,
@@ -92,6 +99,15 @@ export default function NoticePopup({
           <DialogHeader>
             <DialogTitle>{notice.title}</DialogTitle>
             <DialogDescription>{notice.summary}</DialogDescription>
+            <time
+              dateTime={notice.date}
+              className="flex items-center gap-1.5 text-xs text-muted-foreground"
+            >
+              <CalendarDays className="size-3.5" aria-hidden="true" />
+              <span>
+                {publishedDateFormatter.format(new Date(notice.date))}
+              </span>
+            </time>
           </DialogHeader>
           <DialogFooter>
             <SmartLink

@@ -4,6 +4,7 @@ import {
   CoreConfig,
   NavigationConfig,
   OrganizationsConfig,
+  PeopleConfig,
   ResultsConfig,
 } from "@/configuration";
 import { getCanonicalUrl } from "@/lib/pageMetadata";
@@ -23,6 +24,13 @@ const MENU_PATH_MAP = [
   { menu: "results", path: "/results/" },
   { menu: "downloads", path: "/downloads/" },
   { menu: "contact", path: "/contact/" },
+];
+
+const PEOPLE_SECTION_KEYS = [
+  "all-staffs",
+  "classes",
+  "faculties",
+  "organisations",
 ];
 
 function getSitemapSlug(slugs: { slug: string; isActive: boolean }[]) {
@@ -181,6 +189,24 @@ export function GET() {
         if (url) {
           lines.push(`- **${org.name}** ${url}`);
         }
+      }
+    }
+  }
+
+  if (
+    PEOPLE_SECTION_KEYS.some((section) =>
+      NavigationConfig.enabledNavigations.includes(section),
+    ) &&
+    PeopleConfig.people.length > 0
+  ) {
+    lines.push("");
+    lines.push("## People");
+    lines.push("");
+    for (const person of PeopleConfig.people) {
+      const slug = getSitemapSlug(person.slugs);
+      const url = slug ? getCanonicalUrl(`/people/${slug}/`) : undefined;
+      if (url) {
+        lines.push(`- **${person.name}** ${url}`);
       }
     }
   }

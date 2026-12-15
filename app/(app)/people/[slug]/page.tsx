@@ -116,6 +116,7 @@ function getPersonAssociations(personId: string) {
       associations.push({
         id: organization.id,
         name: organization.name,
+        logo: organization.logo,
         organizationType: organization.type,
         position: membership.position,
         href: route && slug ? `/${route}/${slug}/` : undefined,

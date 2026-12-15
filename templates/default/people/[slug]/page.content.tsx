@@ -1,4 +1,4 @@
-import { Mail, Phone } from "lucide-react";
+import { Building2, Mail, Phone } from "lucide-react";
 import type { PageContentProps } from "@/app/(app)/people/[slug]/page.types";
 import SmartLink from "@/components/ui/SmartLink";
 import { PageHeader } from "@/templates/default/components";
@@ -6,6 +6,39 @@ import styles from "@/templates/default/shared.module.css";
 
 function PageContent({ person }: PageContentProps) {
   const hasContactDetails = Boolean(person.email || person.phone);
+  const contactMethods = hasContactDetails && (
+    <section
+      className={
+        person.photo
+          ? styles.contactMethods
+          : `${styles.contactMethods} ${styles.contactMethodsStandalone}`
+      }
+      aria-label="Contact details"
+    >
+      {person.email && (
+        <div className={styles.contactMethod}>
+          <span className={styles.contactMethodLabel}>
+            <Mail size={18} aria-hidden="true" />
+            Email
+          </span>
+          <SmartLink href={`mailto:${person.email}`} target="_self">
+            {person.email}
+          </SmartLink>
+        </div>
+      )}
+      {person.phone && (
+        <div className={styles.contactMethod}>
+          <span className={styles.contactMethodLabel}>
+            <Phone size={18} aria-hidden="true" />
+            Phone
+          </span>
+          <SmartLink href={`tel:${person.phone}`} target="_self">
+            {person.phone}
+          </SmartLink>
+        </div>
+      )}
+    </section>
+  );
 
   return (
     <section className={styles.container} aria-label={`${person.name} profile`}>
@@ -22,92 +55,67 @@ function PageContent({ person }: PageContentProps) {
         variant="card"
       />
 
-      {(person.photo || hasContactDetails) && (
+      {person.photo && (
         <section
           className={styles.contactCard}
-          aria-label="Profile and contact details"
+          aria-label={
+            hasContactDetails
+              ? "Profile photo and contact details"
+              : "Profile photo"
+          }
         >
           <div className={styles.contactCardInner}>
-            {person.photo ? (
-              <img
-                className={styles.contactProfileImage}
-                src={person.photo}
-                alt={person.name}
-              />
-            ) : (
-              <span className={styles.contactAvatar} aria-hidden="true">
-                {person.name.trim().charAt(0).toUpperCase()}
-              </span>
-            )}
+            <img
+              className={styles.contactProfileImage}
+              src={person.photo}
+              alt={person.name}
+            />
           </div>
-          {hasContactDetails && (
-            <section
-              className={styles.contactMethods}
-              aria-label="Contact details"
-            >
-              {person.email && (
-                <div className={styles.contactMethod}>
-                  <span className={styles.contactMethodLabel}>
-                    <Mail size={18} aria-hidden="true" />
-                    Email
-                  </span>
-                  <SmartLink href={`mailto:${person.email}`} target="_self">
-                    {person.email}
-                  </SmartLink>
-                </div>
-              )}
-              {person.phone && (
-                <div className={styles.contactMethod}>
-                  <span className={styles.contactMethodLabel}>
-                    <Phone size={18} aria-hidden="true" />
-                    Phone
-                  </span>
-                  <SmartLink href={`tel:${person.phone}`} target="_self">
-                    {person.phone}
-                  </SmartLink>
-                </div>
-              )}
-            </section>
-          )}
+          {contactMethods}
         </section>
       )}
+      {!person.photo && contactMethods}
 
       {person.associations.length > 0 && (
         <section
-          className={styles.storyCard}
+          className={styles.peopleSection}
           aria-label="Associated classes, faculties and organisations"
         >
-          <h2 className={styles.sectionTitle}>
-            Association
-          </h2>
-          <dl className={styles.keyInfoList}>
+          <h2 className={styles.sectionTitle}>Associations</h2>
+          <div className={styles.personAssociationGrid}>
             {person.associations.map((association) => (
-              <div
-                className={styles.keyInfoRow}
+              <article
+                className={styles.personAssociationCard}
                 key={JSON.stringify([association.id, association.position])}
               >
-                <dt>
-                  {association.organizationType === "Others"
-                    ? "Organisation"
-                    : association.organizationType}
-                </dt>
-                <dd>
-                  {association.href ? (
-                    <SmartLink
-                      className={styles.organizationBadge}
-                      href={association.href}
-                    >
-                      {association.name}
-                    </SmartLink>
-                  ) : (
-                    association.name
-                  )}
-                  {" - "}
-                  {association.position}
-                </dd>
-              </div>
+                {association.logo ? (
+                  <img
+                    className={styles.organizationLogo}
+                    src={association.logo}
+                    alt=""
+                  />
+                ) : (
+                  <span className={styles.organizationMark} aria-hidden="true">
+                    <Building2 size={22} />
+                  </span>
+                )}
+                <div className={styles.personAssociationInfo}>
+                  <h3 className={styles.personAssociationName}>
+                    {association.href ? (
+                      <SmartLink href={association.href}>
+                        {association.name}
+                      </SmartLink>
+                    ) : (
+                      association.name
+                    )}
+                  </h3>
+                  <p className={styles.personAssociationPosition}>
+                    {association.position}
+                  </p>
+                </div>
+              </article>
             ))}
-          </dl>
+          </div>
         </section>
       )}
 

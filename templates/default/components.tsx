@@ -11,6 +11,7 @@ import {
 import type { ReactNode } from "react";
 import SmartLink from "@/components/ui/SmartLink";
 import type { TOutput as DownloadsOutput } from "@/configuration/downloads";
+import { getActiveSlug } from "@/lib/slugs";
 import styles from "@/templates/default/shared.module.css";
 
 type AttachmentEntry = DownloadsOutput["downloads"][number];
@@ -23,6 +24,7 @@ export interface BreadcrumbItem {
 export interface PersonCardData {
   id?: string;
   name?: string;
+  slugs?: Array<{ slug: string; isActive: boolean }>;
   position?: string;
   photo?: string;
   email?: string;
@@ -236,6 +238,10 @@ export function PeopleGrid({
         <div className={styles.peopleList}>
           {people.map((person, index) => {
             const name = person.name?.trim() || "Team member";
+            const personSlug =
+              person.slugs && person.slugs.length > 0
+                ? getActiveSlug(person.slugs)
+                : undefined;
             const schedule = person.schedules?.[0];
             const scheduleText = schedule
               ? schedule.description ||
@@ -259,7 +265,15 @@ export function PeopleGrid({
                   )}
                 </span>
                 <div className={styles.personHeader}>
-                  <h3 className={styles.peopleItemName}>{name}</h3>
+                  <h3 className={styles.peopleItemName}>
+                    {personSlug ? (
+                      <SmartLink href={`/people/${personSlug}/`}>
+                        {name}
+                      </SmartLink>
+                    ) : (
+                      name
+                    )}
+                  </h3>
                   {person.position && (
                     <p className={styles.peopleItemPosition}>
                       {person.position}

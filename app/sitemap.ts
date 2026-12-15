@@ -3,6 +3,7 @@ import {
   ContentsConfig,
   NavigationConfig,
   OrganizationsConfig,
+  PeopleConfig,
   ResultsConfig,
 } from "@/configuration";
 import { getAbsoluteUrl, getCanonicalUrl } from "@/lib/pageMetadata";
@@ -82,6 +83,13 @@ const MENU_PATH_MAP = [
 const staticRoutes = MENU_PATH_MAP.filter((item) =>
   NavigationConfig.enabledNavigations.includes(item.menu),
 );
+
+const PEOPLE_SECTION_KEYS = [
+  "all-staffs",
+  "classes",
+  "faculties",
+  "organisations",
+];
 
 function getSitemapSlug(slugs: { slug: string; isActive: boolean }[]) {
   return slugs.find((s) => s.isActive)?.slug || slugs[0]?.slug;
@@ -194,6 +202,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
     )) {
       const slug = getSitemapSlug(org.slugs);
       const url = slug ? getCanonicalUrl(`/organisations/${slug}/`) : undefined;
+      if (url) {
+        urls.push({
+          url,
+          changeFrequency: "monthly" as const,
+          priority: 0.6,
+        });
+      }
+    }
+  }
+
+  if (
+    PEOPLE_SECTION_KEYS.some((section) =>
+      NavigationConfig.enabledNavigations.includes(section),
+    )
+  ) {
+    for (const person of PeopleConfig.people) {
+      const slug = getSitemapSlug(person.slugs);
+      const url = slug ? getCanonicalUrl(`/people/${slug}/`) : undefined;
       if (url) {
         urls.push({
           url,

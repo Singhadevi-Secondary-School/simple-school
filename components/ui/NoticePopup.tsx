@@ -68,6 +68,20 @@ export default function NoticePopup({
     setDismissedNoticeIds((currentIds) => new Set(currentIds).add(notice.id));
   }
 
+  function dismissAllNotices() {
+    if (!notice || !readNoticeIds) {
+      return;
+    }
+
+    const noticeIds = getRecentNoticePopups(notices, daysToShow, new Date())
+      .filter(({ id }) => !readNoticeIds.has(id))
+      .map(({ id }) => id);
+
+    setDismissedNoticeIds(
+      (currentIds) => new Set([...currentIds, ...noticeIds]),
+    );
+  }
+
   function markNoticeAsRead() {
     if (!notice || !readNoticeIds) {
       return;
@@ -87,9 +101,13 @@ export default function NoticePopup({
   return (
     <Dialog
       open={Boolean(notice)}
-      onOpenChange={(open) => {
+      onOpenChange={(open, { reason }) => {
         if (!open) {
-          dismissNotice();
+          if (reason === "outside-press") {
+            dismissAllNotices();
+          } else {
+            dismissNotice();
+          }
         }
       }}
     >

@@ -2,8 +2,10 @@ import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
 import type React from "react";
 import { Suspense } from "react";
+import { getContentItems } from "@/app/(app)/scopedContent.data";
+import { scopedContentTypes } from "@/app/(app)/scopedContent.types";
 import StructuredData from "@/components/StructuredData";
-import { ContentsConfig, CoreConfig } from "@/configuration";
+import { CoreConfig } from "@/configuration";
 import { stripHtmlTags } from "@/lib/html";
 import { createPageMetadata, getCanonicalUrl } from "@/lib/pageMetadata";
 import { getTemplateType, Templates } from "@/lib/templates";
@@ -26,17 +28,14 @@ const PageContent =
         ).default as React.ComponentType<PageContentProps>)
       : null;
 
-const activities = ContentsConfig.list.filter(
-  (item) => item.type === "activity",
-);
+const contentType = scopedContentTypes.activities;
+const activities = getContentItems("activities");
 const description = stripHtmlTags(
-  activities.length > 0
-    ? activities[0].summary
-    : "School activities and events.",
+  activities.length > 0 ? activities[0].summary : contentType.description,
 ).slice(0, 300);
 
 export const metadata = createPageMetadata({
-  title: "Activities",
+  title: contentType.label,
   description,
   path: "/activities/",
   image: CoreConfig.logo || CoreConfig.logoIcon,
@@ -50,14 +49,18 @@ function Page() {
   return (
     <>
       <Suspense fallback={<PageLoading />}>
-        <PageContent activitiesConfig={activities} />
+        <PageContent
+          activitiesConfig={activities}
+          pageTitle={contentType.label}
+          breadcrumbs={[{ label: contentType.label }]}
+        />
       </Suspense>
 
       <StructuredData
         data={{
           "@context": "https://schema.org",
           "@type": "CollectionPage",
-          name: "Activities",
+          name: contentType.label,
           description,
           ...(canonical ? { url: canonical } : {}),
         }}

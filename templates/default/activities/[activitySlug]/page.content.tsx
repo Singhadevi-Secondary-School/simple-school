@@ -11,11 +11,13 @@ function PageContent({ activity }: PageContentProps) {
 
       <article className={styles.article}>
         {activity.coverImage && (
-          <img
-            src={activity.coverImage}
-            alt=""
-            className={styles.detailCover}
-          />
+          <div className={styles.detailCoverFrame}>
+            <img
+              src={activity.coverImage}
+              alt=""
+              className={styles.detailCover}
+            />
+          </div>
         )}
         <header className={styles.articleHeader}>
           <div className={styles.articleMeta}>

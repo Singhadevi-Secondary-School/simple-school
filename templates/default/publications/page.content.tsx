@@ -3,13 +3,17 @@ import { getActiveSlug } from "@/lib/slugs";
 import { ActionCard, PageHeader } from "@/templates/default/components";
 import styles from "@/templates/default/shared.module.css";
 
-function PageContent({ publicationsConfig }: PageContentProps) {
+function PageContent({
+  publicationsConfig,
+  pageTitle = "Publications",
+  breadcrumbs = [{ label: "Publications" }],
+}: PageContentProps) {
   return (
-    <section className={styles.container} aria-label="Publications">
+    <section className={styles.container} aria-label={pageTitle}>
       <PageHeader
-        title="Publications"
+        title={pageTitle}
         description="Browse journals, newsletters, and other publications."
-        breadcrumbs={[{ label: "Publications" }]}
+        breadcrumbs={breadcrumbs}
       />
 
       {publicationsConfig.length === 0 ? (

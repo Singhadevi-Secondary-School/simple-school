@@ -1,5 +1,30 @@
 import type { Metadata } from "next";
-import { CoreConfig, NavigationConfig } from "@/configuration";
+import {
+  ContentsConfig,
+  CoreConfig,
+  NavigationConfig,
+  OrganizationsConfig,
+  PeopleConfig,
+  ResultsConfig,
+} from "@/configuration";
+
+const CONTENT_TYPE_BY_ROUTE: Record<
+  string,
+  "notice" | "publication" | "activity"
+> = {
+  notices: "notice",
+  publications: "publication",
+  activities: "activity",
+};
+
+const ORGANIZATION_TYPE_BY_ROUTE: Record<
+  string,
+  "Class" | "Faculty" | "Others"
+> = {
+  classes: "Class",
+  faculties: "Faculty",
+  organisations: "Others",
+};
 
 export function getSiteName() {
   return CoreConfig.schoolName?.trim() || "School Website";
@@ -52,7 +77,55 @@ export function getCanonicalUrl(path: string) {
   const siteUrl = getSiteUrl();
   if (!siteUrl) return undefined;
 
-  return new URL(path.replace(/^\/+/, ""), siteUrl).toString();
+  const segments = path.split("/").filter(Boolean);
+  const route = segments[0];
+  const slug = segments[1];
+
+  if (route && slug) {
+    let activeSlug: string | undefined;
+
+    const contentType = CONTENT_TYPE_BY_ROUTE[route];
+    const organizationType = ORGANIZATION_TYPE_BY_ROUTE[route];
+
+    if (contentType) {
+      const content = ContentsConfig.list.find(
+        (item) =>
+          item.type === contentType &&
+          item.slugs.some((itemSlug) => itemSlug.slug === slug),
+      );
+      activeSlug = content?.slugs.find((itemSlug) => itemSlug.isActive)?.slug;
+      activeSlug ??= content?.slugs[0]?.slug;
+    } else if (organizationType) {
+      const organization = OrganizationsConfig.organizations.find(
+        (item) =>
+          item.type === organizationType &&
+          item.slugs.some((itemSlug) => itemSlug.slug === slug),
+      );
+      activeSlug = organization?.slugs.find(
+        (itemSlug) => itemSlug.isActive,
+      )?.slug;
+      activeSlug ??= organization?.slugs[0]?.slug;
+    } else if (route === "people") {
+      const person = PeopleConfig.people.find((item) =>
+        item.slugs.some((itemSlug) => itemSlug.slug === slug),
+      );
+      activeSlug = person?.slugs.find((itemSlug) => itemSlug.isActive)?.slug;
+      activeSlug ??= person?.slugs[0]?.slug;
+    } else if (route === "results") {
+      const result = ResultsConfig.results.find((item) =>
+        item.slugs.some((itemSlug) => itemSlug.slug === slug),
+      );
+      activeSlug = result?.slugs.find((itemSlug) => itemSlug.isActive)?.slug;
+      activeSlug ??= result?.slugs[0]?.slug;
+    }
+
+    if (activeSlug) {
+      segments[1] = activeSlug;
+    }
+  }
+
+  const canonicalPath = `/${segments.join("/")}${path.endsWith("/") ? "/" : ""}`;
+  return new URL(canonicalPath.replace(/^\/+/, ""), siteUrl).toString();
 }
 
 export function getAbsoluteUrl(pathOrUrl: string) {

@@ -28,8 +28,8 @@ import styles from "./page.module.css";
 const availableNavigations = [
   { value: "home", label: "Home" },
   { value: "about", label: "About" },
-  { value: "notice", label: "Notices" },
-  { value: "publication", label: "Publications" },
+  { value: "notices", label: "Notices" },
+  { value: "publications", label: "Publications" },
   { value: "activities", label: "Activities" },
   { value: "all-staffs", label: "All Staff" },
   { value: "classes", label: "Classes" },

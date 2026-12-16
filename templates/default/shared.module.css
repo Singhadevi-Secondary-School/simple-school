@@ -514,14 +514,17 @@
   line-height: 24px;
 }
 
+.detailCoverFrame {
+  display: flex;
+  justify-content: center;
+  margin: -32px -32px 0;
+}
+
 .detailCover {
   display: block;
-  width: calc(100% + 64px);
+  max-width: 100%;
   max-height: 420px;
-  aspect-ratio: 16 / 9;
-  margin: -32px -32px 0;
   border-radius: 12px 12px 0 0;
-  object-fit: cover;
 }
 
 .attachmentSection {
@@ -1478,8 +1481,7 @@
     padding: 20px;
   }
 
-  .detailCover {
-    width: calc(100% + 40px);
+  .detailCoverFrame {
     margin: -20px -20px 0;
   }
 

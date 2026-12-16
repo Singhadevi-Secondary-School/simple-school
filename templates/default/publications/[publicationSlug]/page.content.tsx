@@ -11,11 +11,13 @@ function PageContent({ publication }: PageContentProps) {
 
       <article className={styles.article}>
         {publication.coverImage && (
-          <img
-            src={publication.coverImage}
-            alt=""
-            className={styles.detailCover}
-          />
+          <div className={styles.detailCoverFrame}>
+            <img
+              src={publication.coverImage}
+              alt=""
+              className={styles.detailCover}
+            />
+          </div>
         )}
         <header className={styles.articleHeader}>
           <div className={styles.articleMeta}>

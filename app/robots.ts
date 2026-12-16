@@ -1,34 +1,38 @@
 import type { MetadataRoute } from "next";
+import {
+  MENU_PATH_MAP,
+  ORGANIZATION_ROUTE_MAP,
+  PEOPLE_SECTION_KEYS,
+  SCOPED_CONTENT_ROUTE_MAP,
+} from "@/app/sitemap";
 import { NavigationConfig } from "@/configuration";
 import { getCanonicalUrl } from "@/lib/pageMetadata";
 
 export const dynamic = "force-static";
 
-const MENU_PATH_MAP = [
-  { menu: "home", path: "/" },
-  { menu: "about", path: "/about/" },
-  { menu: "projects", path: "/projects/" },
-  { menu: "services", path: "/services/" },
-  { menu: "skills", path: "/skills/" },
-  { menu: "journey", path: "/journey/" },
-  { menu: "testimonials", path: "/testimonials/" },
-  { menu: "gallery", path: "/gallery/" },
-  { menu: "blogs", path: "/blogs/" },
-];
-
-// Menus that have child routes (e.g., /blogs/<slug>, /projects/<slug>, /gallery/<slug>)
-const CHILD_MENU_KEYS = new Set(["blogs", "projects", "gallery"]);
-
 const disabledPaths = MENU_PATH_MAP.filter(
   (item) => !NavigationConfig.enabledNavigations.includes(item.menu),
-).flatMap((item) => {
-  const paths = [item.path];
-  // If the disabled menu has children, also disallow the wildcard child path
-  if (CHILD_MENU_KEYS.has(item.menu)) {
-    paths.push(`${item.path}*`);
-  }
-  return paths;
-});
+).map((item) => item.path);
+
+disabledPaths.push(
+  ...SCOPED_CONTENT_ROUTE_MAP.filter(
+    (route) => !NavigationConfig.enabledNavigations.includes(route.menu),
+  ).flatMap((contentRoute) => [
+    `/school/${contentRoute.path}/`,
+    ...ORGANIZATION_ROUTE_MAP.map(
+      (organizationRoute) =>
+        `/${organizationRoute.path}/*/${contentRoute.path}/`,
+    ),
+  ]),
+);
+
+if (
+  !PEOPLE_SECTION_KEYS.some((section) =>
+    NavigationConfig.enabledNavigations.includes(section),
+  )
+) {
+  disabledPaths.push("/people/");
+}
 
 export default function robots(): MetadataRoute.Robots {
   return {

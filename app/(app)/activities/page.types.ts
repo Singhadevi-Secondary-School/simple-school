@@ -1,8 +1,6 @@
-import type { TModel as ContentModel } from "@/configuration/content";
+import type { ScopedContentDisplayProps } from "@/app/(app)/scopedContent.types";
 import type { TModel as ContentsModel } from "@/configuration/contents";
 
-export type ActivityItem = ContentsModel["list"][number] & ContentModel;
-
-export interface PageContentProps {
+export interface PageContentProps extends ScopedContentDisplayProps {
   activitiesConfig: ContentsModel["list"];
 }

@@ -1,5 +1,6 @@
 import type { PageContentProps } from "@/app/(app)/classes/[classSlug]/page.types";
 import HtmlRenderer from "@/components/ui/HtmlRenderer";
+import { getActiveSlug } from "@/lib/slugs";
 import { PageHeader, PeopleGrid } from "@/templates/default/components";
 import OrganizationContent from "@/templates/default/organization-content";
 import styles from "@/templates/default/shared.module.css";
@@ -29,7 +30,10 @@ function PageContent({ classItem }: PageContentProps) {
         showCount={false}
       />
 
-      <OrganizationContent organizationId={classItem.id} />
+      <OrganizationContent
+        organizationId={classItem.id}
+        organizationHref={`/classes/${getActiveSlug(classItem.slugs)}`}
+      />
     </section>
   );
 }

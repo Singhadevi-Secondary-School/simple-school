@@ -2,7 +2,7 @@ import type { PageContentProps } from "@/app/(app)/about/page.types";
 import HtmlRenderer from "@/components/ui/HtmlRenderer";
 import { cn } from "@/lib/utils";
 import { CampusIllustration } from "@/templates/default/campus-illustration";
-import { PageHeader } from "@/templates/default/components";
+import { ActionCard, PageHeader } from "@/templates/default/components";
 import styles from "@/templates/default/shared.module.css";
 
 function PageContent({
@@ -70,6 +70,35 @@ function PageContent({
           </HtmlRenderer>
         </section>
       )}
+
+      <section className={styles.homeColumn} aria-label="School updates">
+        <div className={styles.sectionHeader}>
+          <h2 className={styles.sectionTitle}>Updates</h2>
+        </div>
+        <div className={styles.grid3}>
+          <ActionCard
+            title="Notices"
+            summary="Announcements and important school updates."
+            href="/school/notices/"
+            actionLabel="View notices"
+            headingLevel={3}
+          />
+          <ActionCard
+            title="Activities"
+            summary="Events, programs, and other school activities."
+            href="/school/activities/"
+            actionLabel="View activities"
+            headingLevel={3}
+          />
+          <ActionCard
+            title="Publications"
+            summary="School journals, newsletters, and articles."
+            href="/school/publications/"
+            actionLabel="View publications"
+            headingLevel={3}
+          />
+        </div>
+      </section>
 
       {navigationConfig.socials.length > 0 && (
         <nav className={styles.socialLinks} aria-label="Social media links">

@@ -20,11 +20,13 @@ function NavigationLink({
   currentPath,
   className,
   children,
+  onClick,
 }: {
   href: string;
   currentPath: string;
   className: string;
   children: React.ReactNode;
+  onClick?: () => void;
 }) {
   const active = isCurrentPath(currentPath, href);
 
@@ -33,6 +35,7 @@ function NavigationLink({
       href={href}
       className={className + (active ? ` ${styles.navLinkActive}` : "")}
       aria-current={active ? "page" : undefined}
+      onClick={onClick}
     >
       {children}
     </SmartLink>
@@ -69,6 +72,10 @@ function Header({
 
   function toggleDropdown(name: string) {
     setOpenDropdown((current) => (current === name ? null : name));
+  }
+
+  function closeMobileNavigation() {
+    setMobileOpen(false);
   }
 
   useEffect(() => {
@@ -370,6 +377,7 @@ function Header({
                 href="/about/"
                 currentPath={currentPath}
                 className={styles.mobileLink}
+                onClick={closeMobileNavigation}
               >
                 About
               </NavigationLink>
@@ -379,6 +387,7 @@ function Header({
                 href="/notices/"
                 currentPath={currentPath}
                 className={styles.mobileLink}
+                onClick={closeMobileNavigation}
               >
                 Notices
               </NavigationLink>
@@ -388,6 +397,7 @@ function Header({
                 href="/publications/"
                 currentPath={currentPath}
                 className={styles.mobileLink}
+                onClick={closeMobileNavigation}
               >
                 Publications
               </NavigationLink>
@@ -397,6 +407,7 @@ function Header({
                 href="/activities/"
                 currentPath={currentPath}
                 className={styles.mobileLink}
+                onClick={closeMobileNavigation}
               >
                 Activities
               </NavigationLink>
@@ -406,6 +417,7 @@ function Header({
                 href="/classes/"
                 currentPath={currentPath}
                 className={styles.mobileLink}
+                onClick={closeMobileNavigation}
               >
                 Classes
               </NavigationLink>
@@ -415,6 +427,7 @@ function Header({
                 href="/all-staffs/"
                 currentPath={currentPath}
                 className={styles.mobileLink}
+                onClick={closeMobileNavigation}
               >
                 Staff
               </NavigationLink>
@@ -424,6 +437,7 @@ function Header({
                 href="/faculties/"
                 currentPath={currentPath}
                 className={styles.mobileLink}
+                onClick={closeMobileNavigation}
               >
                 Faculties
               </NavigationLink>
@@ -433,6 +447,7 @@ function Header({
                 href="/organisations/"
                 currentPath={currentPath}
                 className={styles.mobileLink}
+                onClick={closeMobileNavigation}
               >
                 Organisations
               </NavigationLink>
@@ -442,6 +457,7 @@ function Header({
                 href="/downloads/"
                 currentPath={currentPath}
                 className={styles.mobileLink}
+                onClick={closeMobileNavigation}
               >
                 Downloads
               </NavigationLink>
@@ -451,6 +467,7 @@ function Header({
                 href="/results/"
                 currentPath={currentPath}
                 className={styles.mobileLink}
+                onClick={closeMobileNavigation}
               >
                 Results
               </NavigationLink>
@@ -460,6 +477,7 @@ function Header({
                 href="/contact/"
                 currentPath={currentPath}
                 className={styles.mobileLink}
+                onClick={closeMobileNavigation}
               >
                 Contact & Feedback
               </NavigationLink>

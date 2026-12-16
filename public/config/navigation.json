@@ -4,7 +4,7 @@
     "socials": [],
     "enabledNavigations": [
       "home",
-      "publication",
+      "publications",
       "about",
       "activities",
       "all-staffs",
@@ -14,7 +14,7 @@
       "downloads",
       "results",
       "contact",
-      "notice"
+      "notices"
     ]
   }
 }

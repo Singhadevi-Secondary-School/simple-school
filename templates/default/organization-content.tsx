@@ -35,8 +35,10 @@ const contentRoutes = {
 
 export default function OrganizationContent({
   organizationId,
+  organizationHref,
 }: {
   organizationId: string;
+  organizationHref: string;
 }) {
   return (
     <>
@@ -58,7 +60,7 @@ export default function OrganizationContent({
           >
             <SectionHeader
               title={section.title}
-              href={section.href}
+              href={`${organizationHref}${section.href}`}
               linkLabel={section.linkLabel}
             />
             {content.length === 0 ? (

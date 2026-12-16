@@ -3,13 +3,17 @@ import { getActiveSlug } from "@/lib/slugs";
 import { ActionCard, PageHeader } from "@/templates/default/components";
 import styles from "@/templates/default/shared.module.css";
 
-function PageContent({ activitiesConfig }: PageContentProps) {
+function PageContent({
+  activitiesConfig,
+  pageTitle = "Activities",
+  breadcrumbs = [{ label: "Activities" }],
+}: PageContentProps) {
   return (
-    <section className={styles.container} aria-label="Activities">
+    <section className={styles.container} aria-label={pageTitle}>
       <PageHeader
-        title="Activities"
+        title={pageTitle}
         description="Explore events, programs, and other activities."
-        breadcrumbs={[{ label: "Activities" }]}
+        breadcrumbs={breadcrumbs}
       />
 
       {activitiesConfig.length === 0 ? (

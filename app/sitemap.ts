@@ -10,7 +10,7 @@ import { getAbsoluteUrl, getCanonicalUrl } from "@/lib/pageMetadata";
 
 export const dynamic = "force-static";
 
-const MENU_PATH_MAP = [
+export const MENU_PATH_MAP = [
   { menu: "home", path: "/", priority: 1, changeFrequency: "monthly" as const },
   {
     menu: "about",
@@ -84,12 +84,24 @@ const staticRoutes = MENU_PATH_MAP.filter((item) =>
   NavigationConfig.enabledNavigations.includes(item.menu),
 );
 
-const PEOPLE_SECTION_KEYS = [
+export const PEOPLE_SECTION_KEYS = [
   "all-staffs",
   "classes",
   "faculties",
   "organisations",
 ];
+
+export const ORGANIZATION_ROUTE_MAP = [
+  { menu: "classes", type: "Class", path: "classes" },
+  { menu: "faculties", type: "Faculty", path: "faculties" },
+  { menu: "organisations", type: "Others", path: "organisations" },
+] as const;
+
+export const SCOPED_CONTENT_ROUTE_MAP = [
+  { menu: "activities", path: "activities" },
+  { menu: "notices", path: "notices" },
+  { menu: "publications", path: "publications" },
+] as const;
 
 function getSitemapSlug(slugs: { slug: string; isActive: boolean }[]) {
   return slugs.find((s) => s.isActive)?.slug || slugs[0]?.slug;
@@ -240,6 +252,55 @@ export default function sitemap(): MetadataRoute.Sitemap {
           changeFrequency: "weekly" as const,
           priority: 0.7,
         });
+      }
+    }
+  }
+
+  for (const contentRoute of SCOPED_CONTENT_ROUTE_MAP) {
+    if (!NavigationConfig.enabledNavigations.includes(contentRoute.menu)) {
+      continue;
+    }
+
+    const url = getCanonicalUrl(`/school/${contentRoute.path}/`);
+    if (url) {
+      urls.push({
+        url,
+        changeFrequency: "weekly" as const,
+        priority: 0.5,
+      });
+    }
+  }
+
+  for (const organizationRoute of ORGANIZATION_ROUTE_MAP) {
+    if (!NavigationConfig.enabledNavigations.includes(organizationRoute.menu)) {
+      continue;
+    }
+
+    const organizations = OrganizationsConfig.organizations.filter(
+      (organization) => organization.type === organizationRoute.type,
+    );
+
+    for (const organization of organizations) {
+      const slug = getSitemapSlug(organization.slugs);
+      if (!slug) {
+        continue;
+      }
+
+      for (const contentRoute of SCOPED_CONTENT_ROUTE_MAP) {
+        if (!NavigationConfig.enabledNavigations.includes(contentRoute.menu)) {
+          continue;
+        }
+
+        const url = getCanonicalUrl(
+          `/${organizationRoute.path}/${slug}/${contentRoute.path}/`,
+        );
+        if (url) {
+          urls.push({
+            url,
+            changeFrequency: "weekly" as const,
+            priority: 0.5,
+          });
+        }
       }
     }
   }

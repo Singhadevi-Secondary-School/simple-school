@@ -1,0 +1,3 @@
+# Project-local environment and development configuration.
+/.env*
+/local-config/
